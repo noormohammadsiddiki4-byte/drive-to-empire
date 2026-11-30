@@ -1,8 +1,9 @@
 /* Drive to Empire 3D — offline service worker */
-const CACHE = 'dte3d-cache-v22';
+const CACHE = 'dte3d-cache-v32';
 const ASSETS = [
   './',
   './index.html',
+  './peerjs.min.js?v=32',
   './three.min.js',
   './GLTFLoader.js',
   './update.js',
@@ -40,6 +41,12 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  try {
+    const path = new URL(req.url).pathname;
+    if (path.indexOf('/peerjs/') === 0 || path.endsWith('/turn.json')) {
+      e.respondWith(fetch(req)); return; // never cache signaling/discovery or relay credentials
+    }
+  } catch (_) {}
   e.respondWith(
     caches.match(req).then(hit => {
       if (hit) return hit;
