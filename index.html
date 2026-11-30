@@ -15,7 +15,11 @@ h1{margin:0;font:34px Georgia,serif;letter-spacing:3px;background:linear-gradien
 #btnbox{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(92vw,420px)}
 #btnbox .b{min-width:0;width:100%;padding:11px 8px;font-size:15px}
 #btnbox #bb{grid-column:1/3}
-#btnbox #pb{grid-column:1/3}
+#btnbox #pb,#btnbox #mpb{grid-column:auto}
+#mpn input{background:#000a;border:1px solid #b8860b;border-radius:8px;color:#f3d27a;padding:10px;font-size:15px;width:min(78vw,300px);text-align:center}
+#mpn .mrow{margin:8px 0;padding:10px 14px;border-radius:10px;border:1px solid #b8860b55;background:#000a;cursor:pointer}
+#mpn .mstat{color:#b8860b;min-height:18px;margin:8px 0;font-size:13px}
+#micb{position:absolute;bottom:88px;left:50%;transform:translateX(-50%);min-width:0;padding:6px 12px;font-size:12px;display:none;z-index:6}
 #logoWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:2px;width:100%}#logoFull{width:min(78vw,340px);height:auto;display:block}
 #credit{margin-top:2px;font-size:11px;letter-spacing:1px;color:#8a7a52;opacity:.75}
 #hud{position:absolute;top:6px;left:8px;right:8px;display:none;justify-content:space-between;font-size:13px;font-weight:700;color:#f3d27a;pointer-events:none}
@@ -27,16 +31,17 @@ h1{margin:0;font:34px Georgia,serif;letter-spacing:3px;background:linear-gradien
 .k button{width:60px;height:60px;border-radius:50%;border:2px solid #b8860b;background:radial-gradient(#3a2a08,#000b);color:#f3d27a;font-weight:700;font-size:11px;touch-action:none}
 </style></head><body>
 <div id="home"><div id="logoWrap"><img id="logoFull" src="./brand/logo_trimmed.png" alt="Drive to Empire"></div><div style="color:#b8860b;letter-spacing:4px;font-size:13px">TRUCKRES</div><div id="cn" style="font-size:15px;margin:4px 6px;line-height:1.25;max-width:94vw"></div>
-<button class="b" onclick="chg(-1)">PREV CAR</button><button class="b" onclick="chg(1)">NEXT CAR</button><button class="b" id="bb" onclick="bsel()">SELECT</button><button class="b" id="ab" onclick="parea()">AREA</button><button class="b" id="pb" onclick="play()">PLAY</button><div id="btnbox"></div><div id="credit">Made by Clio</div></div>
+<button class="b" onclick="chg(-1)">PREV CAR</button><button class="b" onclick="chg(1)">NEXT CAR</button><button class="b" id="bb" onclick="bsel()">SELECT</button><button class="b" id="ab" onclick="parea()">AREA</button><button class="b" id="pb" onclick="play()">PLAY</button><button class="b" id="mpb" onclick="multiplayer()">MULTIPLAYER</button><div id="btnbox"></div><div id="credit">Made by Clio</div></div>
 <div id="apn" style="position:absolute;inset:0;z-index:9;background:#000e;display:none;overflow:auto;padding:14px;box-sizing:border-box;font-size:14px;touch-action:pan-y"></div>
-<div id="hud"><div id="h1"></div><div id="h2"></div></div><button class="b" id="vb" onclick="vmod()">VIEW: CHASE</button><canvas id="mm" width="90" height="120" style="position:absolute;top:64px;left:8px;border:1px solid #b8860b;border-radius:8px;background:#000a;display:none;pointer-events:none"></canvas><div id="msg"></div><button class="b" id="ex" onclick="quit()">EXIT</button>
+<div id="mpn" style="position:absolute;inset:0;z-index:10;background:#000e;display:none;overflow:auto;padding:14px;box-sizing:border-box;font-size:14px;touch-action:pan-y"></div>
+<div id="hud"><div id="h1"></div><div id="h2"></div></div><button class="b" id="vb" onclick="vmod()">VIEW: CHASE</button><canvas id="mm" width="90" height="120" style="position:absolute;top:64px;left:8px;border:1px solid #b8860b;border-radius:8px;background:#000a;display:none;pointer-events:none"></canvas><div id="msg"></div><button class="b" id="micb" onclick="togMic()" style="display:none">MIC: OFF</button><button class="b" id="ex" onclick="quit()">EXIT</button>
 <div class="k" id="kl" style="left:10px"><button data-k="l">LEFT</button><button data-k="r">RIGHT</button></div>
 <div class="k" id="kr" style="right:10px"><button data-k="a">ACT</button><button data-k="b">BRAKE</button><button data-k="g">GO</button></div>
-<script src="./three.min.js"></script>
+<script src="./peerjs.min.js?v=32"></script><script src="./three.min.js"></script>
 <script src="./GLTFLoader.js"></script>
 <script>
 /* PWA: offline service worker */
-if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js?v=22',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})})}
+if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js?v=32',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})})}
 </script>
 <script>
 const $=i=>document.getElementById(i);
@@ -441,8 +446,8 @@ let _msgLast={},_msgAt=-99;
 function msg(t,cool,kind){const now=clk;if(cool&&_msgLast[t]&&now-_msgLast[t]<cool)return false;
   _msgLast[t]=now;$('msg').textContent=t;msgT=1.8;return true}
 function chg(d){gi=(gi+d+CARS.length)%CARS.length;gref()}
-function play(){if(lvl()<AR[AI].min)return;engStart();P.length=1;_plan=[];_pi=0;_isTurn=false;_straightRemain=0;_turnRemain=0;AM=AR[AI].amp;_lastZone=-1;$('home').style.display='none';['hud','ex','vb'].forEach(i=>$(i).style.display='flex');$('mm').style.display='block';$('kl').style.display=$('kr').style.display='flex';if(car.m)sc.remove(car.m);car.m=makeCar(S.cur);sc.add(car.m);Object.assign(car,{s:S0,lat:0,v:0,st:0,fuel:100,pax:0});dest=null;destM.visible=false;pol=null;polM.visible=false;ot=0;PAS.forEach(p=>p.s=-99);STA.s=S0+700;TRF.forEach(t=>t.s=-999);COIN.forEach(c=>c.s=-99);CPS.forEach((c,k)=>{c.s=S0+350+k*CPSSPACING;c.state=0;c.wait=0;c.passed=0});const p=at(S0-8,0);cam.position.set(p.x,3.4,p.z);run=1;last=performance.now();requestAnimationFrame(frame)}
-function quit(){run=0;if(eg)eg.gain.value=0;save();$('home').style.display='flex';['hud','ex','vb'].forEach(i=>$(i).style.display='none');$('mm').style.display='none';$('kl').style.display=$('kr').style.display='none';gi=S.cur;gref()}
+function play(force){if(!force&&lvl()<AR[AI].min)return;engStart();P.length=1;_plan=[];_pi=0;_isTurn=false;_straightRemain=0;_turnRemain=0;AM=AR[AI].amp;_lastZone=-1;$('home').style.display='none';['hud','ex','vb'].forEach(i=>$(i).style.display='flex');$('mm').style.display='block';$('kl').style.display=$('kr').style.display='flex';if(car.m)sc.remove(car.m);car.m=makeCar(S.cur);sc.add(car.m);Object.assign(car,{s:S0,lat:0,v:0,st:0,fuel:100,pax:0});dest=null;destM.visible=false;pol=null;polM.visible=false;ot=0;PAS.forEach(p=>p.s=-99);STA.s=S0+700;TRF.forEach(t=>t.s=-999);COIN.forEach(c=>c.s=-99);CPS.forEach((c,k)=>{c.s=S0+350+k*CPSSPACING;c.state=0;c.wait=0;c.passed=0});const p=at(S0-8,0);cam.position.set(p.x,3.4,p.z);run=1;last=performance.now();requestAnimationFrame(frame)}
+function quit(){run=0;if(eg)eg.gain.value=0;mpLeave();save();$('home').style.display='flex';['hud','ex','vb'].forEach(i=>$(i).style.display='none');$('mm').style.display='none';$('kl').style.display=$('kr').style.display='none';gi=S.cur;gref()}
 document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);KY[k]=1;if(k=='a')act()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>KY[k]=0))});
 const KM={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'g',ArrowDown:'b'};addEventListener('keydown',e=>{if(e.key==' ')act();if(e.key=='v'||e.key=='V')vmod();if(KM[e.key])KY[KM[e.key]]=1});addEventListener('keyup',e=>{if(KM[e.key])KY[KM[e.key]]=0});
 // 360° manual orbit: drag to look around (only active in 360 mode)
@@ -546,6 +551,189 @@ function vmod(){VM=(VM+1)%2;$('vb').textContent='VIEW: '+VMN[VM]+(VM==1?' (drag)
 function gref(){const o=S.own.includes(gi),lk=lvl()<gi+1,c=CARS[gi],b=$('bb');$('cn').innerHTML=c.n+' <span style="color:#b8860b">·</span> '+c.v+' km/h'+(c.hp?' <span style="color:#8a7a52">|</span> '+c.hp+' hp':'')+(c.ac?' <span style="color:#8a7a52">·</span> 0-100 '+c.ac+'s':'')+(c.cls?' <span style="color:#8a7a52">·</span> '+c.cls:'');b.textContent=o?(S.cur==gi?'SELECTED':'SELECT'):lk?'LOCKED Lv '+(gi+1):'BUY $'+PR[gi];b.style.opacity=!o&&lk?.5:1;{const a=AR[AI],un=lvl()>=a.min;$('ab').textContent='AREA: '+a.n+(un?'':' [LOCK Lv'+a.min+']');$('ab').style.opacity=un?1:.6}}
 function bsel(){if(!S.own.includes(gi)){if(lvl()<gi+1||S.money<PR[gi])return;S.money-=PR[gi];S.own.push(gi)}S.cur=gi;save();gref()}
 function parea(){const pn=$('apn');pn.innerHTML='<h2 style="color:#f3d27a;margin:4px 0 10px">SELECT AREA</h2>'+AR.map((a,k)=>{const un=lvl()>=a.min,cur=k==AI;return '<div class="arow" data-k="'+k+'" style="margin:8px 0;padding:10px 14px;border-radius:10px;border:1px solid '+(cur?'#f3d27a':'#b8860b55')+';background:'+(cur?'#f3d27a22':'#000a')+';opacity:'+(un?1:.5)+';cursor:'+(un?'pointer':'default')+'">'+(cur?'&#9654; ':'&nbsp;&nbsp;&nbsp;')+(un?'[OPEN] ':'[LOCK] ')+a.n+(un?'':' (Lv '+a.min+')')+'</div>'}).join('')+'<div style="text-align:center;margin-top:14px"><button class="b" id="acl">CLOSE</button></div>';pn.style.display='block';$('acl').onclick=()=>pn.style.display='none';pn.querySelectorAll('.arow').forEach(r=>r.onclick=()=>{const k=+r.dataset.k;if(lvl()<AR[k].min)return;AI=k;gref();pn.style.display='none'})}
+/* ===== MULTIPLAYER — PeerJS (cloud first, own signaling/TURN as fallback) ===== */
+// Fallback signaling: PeerServer at same origin under /peerjs (see server/peer-server.js).
+const MPFB={host:new URLSearchParams(location.search).get('peerhost')||'/',port:+(new URLSearchParams(location.search).get('peerport')||location.port||443),path:new URLSearchParams(location.search).get('peerpath')||'/peerjs',secure:location.protocol==='https:'};
+// Relays: the public turn.*.turn.peerjs.com servers were retired (DNS gone, verified 2026-11),
+// so only STUN is available today. Players on the same LAN connect directly; players behind
+// CGNAT / mobile networks need a TURN entry added here (Cloudflare TURN, Metered, coturn...).
+const MPICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+const MPJTO=12000; // how long a join / incoming connection may stay unopened before we give up
+const MPDEF_FB=new URLSearchParams(location.search).get('signal')==='cloud'?0:1;
+const MP={peer:null,conn:null,call:null,stream:null,audio:null,pend:null,cbs:[],dialling:0,wantId:null,turn:0,jto:null,timedOut:0,id:'',name:'',role:'',remoteId:'',remoteName:'',ready:0,otherReady:0,voice:0,fb:MPDEF_FB,busy:0,started:0,timer:0,
+ cfg:null,rx:[],rS:null,rLat:0,rV:0,rSt:0,rCI:0,rMesh:null,lastTx:0,sentCfg:0};
+function mpStatus(t){const e=$('mpstat');if(e)e.textContent=t}
+function mpOptions(fb){return fb?{host:MPFB.host,port:MPFB.port,path:MPFB.path,secure:MPFB.secure,config:MPICE,debug:0}:{debug:0}}
+/* Optional relay config: drop an iceServers JSON in ./turn.json next to the game and it is merged
+   into MPICE before the first Peer is created (a Peer cannot gain ICE servers afterwards).
+   Needed for players on different networks — the public turn.*.turn.peerjs.com relays are gone,
+   so STUN alone only connects players who can reach each other directly. */
+const MP_TURN_P=fetch('./turn.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+ const s=(j&&(j.iceServers||j))||null;
+ if(Array.isArray(s)&&s.length){MPICE.iceServers=MPICE.iceServers.concat(s);MP.turn=s.length;mpStatus('Relay ready ('+s.length+')')}
+ else MP.turn=0;
+ return MP.turn;
+}).catch(()=>{MP.turn=-1;return -1});
+function mpRunCbs(id){const a=MP.cbs||[];MP.cbs=[];a.forEach(f=>{try{f&&f(id)}catch(e){}})}
+function mpEnsurePeer(id,fb,cb){
+ if(cb)MP.cbs.push(cb);
+ if(MP.peer){
+  if((id===undefined||MP.id===id)&&MP.fb==fb){
+   // The socket may still be dialling: connect() issued before 'open' never establishes and
+   // fails silently, so keep the callbacks and run them the moment the peer opens.
+   if(MP.peer.open)mpRunCbs(MP.id);else mpStatus('Connecting to '+(fb?'signalling server':'PeerJS cloud')+'…');
+   return;
+  }
+  try{MP.peer.destroy()}catch(e){}MP.peer=null;
+ }
+ if(MP.dialling){if(id!==undefined)MP.wantId=id;return}   // a peer is already being created; remember a specific id and re-dial
+ MP.dialling=1;
+ MP_TURN_P.then(()=>{        // wait for ./turn.json so the first peer already has the relay
+  MP.dialling=0;
+  if(MP.peer)return;
+  MP.fb=fb?1:0;MP.peer=new Peer(id||undefined,mpOptions(fb));
+  MP.peer.on('open',i=>{MP.id=i;mpStatus('Connected · '+i+(MP.turn>0?' · relay':''));mpRunCbs(i);if(!MP.role){mpList();mpStartList()}});
+  MP.peer.on('connection',c=>mpOnConn(c));MP.peer.on('call',c=>mpOnCall(c));
+  MP.peer.on('error',e=>{const t=(e&&e.type)||'error';MP.cbs=[];if(!fb&&/server|network|socket|ssl/i.test(t)){mpStatus('Cloud failed ('+t+') — switching to own server');try{MP.peer.destroy()}catch(_){}MP.peer=null;mpEnsurePeer(id,1,cb)}else mpStatus('Connection error: '+t)});
+  if(MP.wantId&&MP.wantId!==id){const w=MP.wantId;MP.wantId=null;try{MP.peer.destroy()}catch(_){}MP.peer=null;mpEnsurePeer(w,fb,null)}
+  else MP.wantId=null;
+ });
+}
+function mpSafe(n){return (n||'Player').replace(/[^a-z0-9_-]/gi,'').slice(0,14)||'Player'}
+function multiplayer(){mpOpen()}
+function mpOpen(){
+ const pn=$('mpn');pn.innerHTML='<h2 style="color:#f3d27a;margin:4px 0 10px">MULTIPLAYER</h2><div class="mstat" id="mpstat">Connecting to '+(MPDEF_FB?'own server':'PeerJS cloud')+'…</div><div style="text-align:center;margin:10px 0"><button class="b" id="mcs" style="margin:4px">CREATE SERVER</button><button class="b" id="mpref" style="margin:4px">REFRESH</button><button class="b" id="mcl" style="margin:4px">CLOSE</button></div><div id="mplist"></div><div style="text-align:center;margin-top:10px"><input id="mpjin" placeholder="SERVER ID" maxlength="40"><button class="b" id="mpjgo" style="display:block;margin:8px auto">JOIN BY ID</button></div>';
+ pn.style.display='block';$('mcl').onclick=()=>mpLeave();$('mcs').onclick=()=>mpCreatePrompt();$('mpref').onclick=()=>mpList();$('mpjgo').onclick=()=>mpJoin($('mpjin').value.trim());
+ mpEnsurePeer(undefined,MPDEF_FB);mpList();mpStartList();
+}
+function mpCreatePrompt(){
+ const pn=$('mpn');pn.innerHTML='<h2 style="color:#f3d27a;margin:4px 0 10px">CREATE SERVER</h2><div class="mstat" id="mpstat">Enter server name</div><div style="text-align:center;margin:14px 0"><input id="mpname" placeholder="SERVER NAME" maxlength="16"><button class="b" id="mpgoc" style="display:block;margin:10px auto">CREATE</button><button class="b" id="mpback">BACK</button></div>';
+ pn.style.display='block';$('mpback').onclick=()=>mpOpen();$('mpgoc').onclick=()=>mpCreate();if($('mpname').focus)$('mpname').focus();
+}
+function mpCreate(){
+ const raw=$('mpname').value.trim();if(!raw){mpStatus('Server name required');return}
+ MP.name=mpSafe(raw);MP.role='host';MP.ready=0;MP.otherReady=0;MP.started=0;
+ mpEnsurePeer('DTE_'+MP.name+'_'+Math.random().toString(36).slice(2,6).toUpperCase(),MPDEF_FB,()=>mpRoom());mpRoom();
+}
+function mpListUrl(){const fb=MP.fb,h=fb?(MPFB.host==='/'?location.hostname:MPFB.host):'0.peerjs.com',p=fb?MPFB.port:443,pa=fb?MPFB.path:'/',sec=fb?MPFB.secure:true;return (sec?'https':'http')+'://'+h+':'+p+pa.replace(/\/?$/,'/')+'peerjs/peers'}
+function mpStartList(){mpStopList();MP.timer=setInterval(()=>{if(!$('mplist')){mpStopList();return}mpList(1)},2000)}
+function mpStopList(){if(MP.timer){clearInterval(MP.timer);MP.timer=0}}
+/* ===== LIVE CAR SYNC — same road, same world coordinates =====
+   Every client sends its own car state ~20x/s over the PeerJS data channel.
+   Incoming states are timestamped on ARRIVAL (local clock, no clock-sync needed)
+   and rendered ~60 ms in the past, interpolated between the two newest packets. */
+function mpTxPos(force){
+ if(!MP.started||!MP.conn||!MP.conn.open)return;
+ const now=performance.now();if(!force&&now-MP.lastTx<50)return;MP.lastTx=now;
+ try{MP.conn.send({t:'p',s:+car.s.toFixed(2),lat:+car.lat.toFixed(2),v:+car.v.toFixed(2),st:+car.st.toFixed(2),ci:S.cur,nm:MP.name})}catch(e){}
+}
+function mpRemoteReset(){MP.rx.length=0;MP.rS=null;MP.rLat=0;MP.rV=0;MP.rSt=0;MP.rCI=0;MP.lastTx=0}
+function mpRemoveRemote(){if(MP.rMesh){try{sc.remove(MP.rMesh)}catch(e){}MP.rMesh=null}mpRemoteReset()}
+function mpMakeRemote(ci){
+ if(MP.rMesh){try{sc.remove(MP.rMesh)}catch(e){}}
+ try{MP.rMesh=makeCar(ci||0);if(MP.rMesh)sc.add(MP.rMesh)}catch(e){MP.rMesh=null}
+}
+function mpOnPos(d){
+ if(!mpSafe)return;
+ MP.rCI=d.ci|0;MP.rV=+d.v||0;MP.rSt=+d.st||0;
+ if(d.nm)MP.remoteName=mpSafe(d.nm);
+ MP.rx.push({s:+d.s||0,lat:+d.lat||0,v:MP.rV,st:MP.rSt,rt:performance.now()});
+ if(MP.rx.length>12)MP.rx.shift();
+ if(!MP.rMesh)mpMakeRemote(MP.rCI);
+}
+function mpRemoteFrame(dt){
+ if(!MP.started||!MP.rMesh||!MP.rx.length)return;
+ const targetT=performance.now()-60;
+ let a=MP.rx[0],b=MP.rx[MP.rx.length-1];
+ for(let i=MP.rx.length-1;i>=0;i--){if(MP.rx[i].rt<=targetT){a=MP.rx[i];b=MP.rx[Math.min(i+1,MP.rx.length-1)];break}}
+ const f=Math.max(0,Math.min(1,(targetT-a.rt)/Math.max(1,b.rt-a.rt)));
+ const ts=a.s+(b.s-a.s)*f,tl=a.lat+(b.lat-a.lat)*f;
+ MP.rS=MP.rS==null?ts:MP.rS+(ts-MP.rS)*Math.min(1,dt*14);
+ MP.rLat+= (tl-MP.rLat)*Math.min(1,dt*14);
+ const p=at(MP.rS,MP.rLat);
+ MP.rMesh.position.set(p.x,0,p.z);
+ MP.rMesh.rotation.set(-a.st*a.v*.0015,-(p.t+a.st*.1),0,'YXZ');
+ const ud=MP.rMesh.userData||{};if(ud.wheels&&ud.r){const spin=MP.rV*dt/ud.r;for(const w of ud.wheels)w.rotation[w.userData&&w.userData.spinAxis||'x']-=spin}
+}
+function mpBump(dt){
+ if(!MP.started||MP.rS==null||MP.rV==null)return;
+ const ds=MP.rS-car.s,dl=Math.abs(MP.rLat-car.lat);
+ if(ds>-4.6&&ds<4.6&&dl<1.9){
+  const dir=car.lat<=MP.rLat?-1:1;
+  car.lat+=dir*2.2*dt;car.v*=1-Math.min(.6,1.5*dt);
+  msg('Racer alongside',1.2);
+ }
+}
+function mpList(silent){
+ const box=$('mplist');if(!box)return;
+ const u=mpListUrl(),url=u+(u.indexOf('?')<0?'?':'&')+'_='+Date.now();
+ fetch(url,{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status))).then(ids=>{
+  const l=(ids||[]).filter(i=>i.indexOf('DTE_')===0&&i!==MP.id);
+  box.innerHTML=l.length?'<div style="text-align:center;color:#b8860b;margin:10px 0">OPEN SERVERS · LIVE ('+l.length+')</div>'+l.map(i=>'<div class="mrow" data-id="'+i+'">'+i.replace(/^DTE_/,'').replace(/_[A-Z0-9]{4}$/,'')+' · JOIN</div>').join(''):'<div style="text-align:center;color:#b8860b;margin:10px 0">No open servers yet · LIVE</div>';
+  box.querySelectorAll('.mrow').forEach(r=>r.onclick=()=>mpJoin(r.dataset.id));
+ }).catch(()=>{if(silent)mpStatus('List refresh failed — retrying');else{box.innerHTML='';mpStatus('Server list unavailable — use JOIN BY ID')}});
+}
+function mpRoom(){
+ const pn=$('mpn');if(!pn)return;const w=MP.conn&&MP.conn.open;mpStopList();
+ pn.innerHTML='<h2 style="color:#f3d27a;margin:4px 0 10px">'+MP.role.toUpperCase()+' · '+MP.name+'</h2><div class="mstat" id="mpstat">'+MP.id+' · '+(w?(MP.remoteName?'With '+MP.remoteName:'Waiting for player…'):'Waiting for connection…')+'</div><div style="text-align:center;margin:14px 0">'+(MP.ready?'<div style="color:#b8860b">READY — waiting for other player</div>':'<button class="b" id="mpst"'+(w?'':' disabled style="opacity:.5"')+'>START</button>')+'<button class="b" id="mcl" style="margin-top:10px">CLOSE</button></div>';
+ pn.style.display='block';$('mcl').onclick=()=>mpLeave();if($('mpst'))$('mpst').onclick=()=>mpStart();
+}
+function mpStart(){
+ if(!MP.conn||!MP.conn.open){mpStatus('Waiting for player');return}
+ if(MP.role==='host'&&!MP.sentCfg){MP.conn.send({t:'cfg',area:AI,s:S0});MP.sentCfg=1}
+ if(lvl()<AR[AI].min&&MP.role!=='host'){msg('Area locked');return}
+ MP.ready=1;MP.conn.send({t:'ready'});mpRoom();mpMaybeStart();
+}
+function mpMaybeStart(){if(MP.ready&&MP.otherReady&&!MP.started){MP.started=1;mpStopList();$('mpn').style.display='none';mpRemoteReset();play(1);mpTxPos(1);mpVoiceStart()}}
+function mpBindConn(c){
+ MP.conn=c;MP.remoteId=c.peer;
+ c.on('open',()=>{clearTimeout(MP.jto);c.send({t:'hello',name:MP.name});if(MP.role==='host'){c.send({t:'cfg',area:AI,s:S0});MP.sentCfg=1}mpRoom()});c.on('data',d=>mpData(d));
+ c.on('close',()=>{clearTimeout(MP.jto);MP.conn=null;MP.busy=0;MP.otherReady=0;MP.ready=0;mpRemoveRemote();const t=MP.timedOut?'Incoming connection timed out — open to new players':'Other player left';MP.timedOut=0;if(!MP.started)mpRoom();mpStatus(t)});
+}
+function mpOnConn(c){
+ if(MP.conn||MP.busy){try{c.close()}catch(e){}return}
+ MP.busy=1;MP.role='host';mpBindConn(c);mpRoom();
+ // A joiner whose ICE never completes used to leave MP.busy stuck at 1 for the rest of the
+ // session, silently rejecting every later player — drop the dead connection and reopen the slot.
+ setTimeout(()=>{
+  if(c.open)return;
+  MP.timedOut=1;try{c.close()}catch(e){}
+  if(MP.conn===c)MP.conn=null;
+  MP.busy=0;MP.ready=0;MP.otherReady=0;mpRemoveRemote();
+  mpStatus('Incoming connection timed out — open to new players');
+ },MPJTO);
+}
+function mpData(d){
+ if(!d)return;
+ if(d.t=='hello'){MP.remoteName=mpSafe(d.name);mpRoom()}
+ if(d.t=='cfg'){MP.cfg=d;if(typeof AI!=='undefined'){AI=d.area|0;if(typeof gref==='function')gref()}mpStatus('Area synced · '+((typeof AR!=='undefined'&&AR[AI])?AR[AI].n:'race'))}
+ if(d.t=='ready'){MP.otherReady=1;mpRoom();mpMaybeStart()}
+ if(d.t=='p'&&MP.started)mpOnPos(d);
+}
+function mpJoin(id){
+ id=(id||'').trim();if(!id){mpStatus('Enter a server ID');return}
+ MP.name=MP.name||'Player';MP.role='join';MP.ready=0;MP.otherReady=0;MP.started=0;MP.remoteName='';MP.cfg=null;MP.sentCfg=0;mpRemoveRemote();
+ mpEnsurePeer(undefined,MPDEF_FB,i=>{const c=MP.peer.connect(id,{metadata:{name:MP.name}});mpBindConn(c);mpRoom();
+  // Without this the panel sat on "Waiting for connection…" for ever when ICE never completed.
+  clearTimeout(MP.jto);MP.jto=setTimeout(()=>{if(!(MP.conn&&MP.conn.open)){MP.conn=null;MP.busy=0;try{c.close()}catch(e){}mpStatus('Could not reach that server — retry, or pick another from the list')}},MPJTO)});mpRoom();
+}
+function mpBindCall(c){if(!c)return;MP.call=c;c.on('stream',s=>{try{MP.audio=new Audio();MP.audio.srcObject=s;MP.audio.play().catch(()=>{})}catch(e){}});c.on('close',()=>{MP.call=null})}
+function mpOnCall(c){mpBindCall(c);if(MP.stream)c.answer(MP.stream);else MP.pend=c}
+function mpVoiceStart(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg('Voice needs HTTPS');return}
+ navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{MP.stream=s;s.getAudioTracks().forEach(t=>t.enabled=false);$('micb').style.display='block';$('micb').textContent='MIC: OFF';if(MP.role=='host'&&MP.remoteId)mpBindCall(MP.peer.call(MP.remoteId,s));if(MP.pend){MP.pend.answer(s);MP.pend=null}}).catch(()=>msg('Voice unavailable — HTTPS required'));
+}
+function togMic(){if(!MP.stream)return;const on=MP.stream.getAudioTracks().some(t=>t.enabled);MP.stream.getAudioTracks().forEach(t=>t.enabled=!on);$('micb').textContent=on?'MIC: OFF':'MIC: ON';msg(on?'Mic off':'Mic on')}
+function mpVoiceStop(){try{if(MP.call)MP.call.close();if(MP.stream)MP.stream.getTracks().forEach(t=>t.stop());if(MP.audio)MP.audio.pause()}catch(e){}MP.call=null;MP.stream=null;MP.audio=null;MP.pend=null;const b=$('micb');if(b)b.style.display='none'}
+function mpLeave(){
+ clearTimeout(MP.jto);mpStopList();mpVoiceStop();mpRemoveRemote();try{if(MP.conn)MP.conn.close();if(MP.peer)MP.peer.destroy()}catch(e){}
+ Object.assign(MP,{peer:null,conn:null,call:null,stream:null,audio:null,pend:null,cbs:[],dialling:0,wantId:null,turn:0,jto:null,timedOut:0,id:'',name:'',role:'',remoteId:'',remoteName:'',ready:0,otherReady:0,voice:0,fb:MP.fb,busy:0,started:0,timer:0,cfg:null,rx:[],rS:null,rLat:0,rV:0,rSt:0,rCI:0,rMesh:null,lastTx:0,sentCfg:0});
+ const pn=$('mpn');if(pn)pn.style.display='none';
+}
+/* Debug accessors — function declarations stay reachable from the console/CDP
+   even though MP/car are top-level const/let and not window properties. */
+function mpDebug(){return{id:MP.id,role:MP.role,name:MP.remoteName,conn:!!(MP.conn&&MP.conn.open),started:MP.started,rx:MP.rx.length,rS:MP.rS,rLat:MP.rLat,rV:MP.rV,rMesh:!!MP.rMesh,meshX:MP.rMesh&&MP.rMesh.position.x,meshZ:MP.rMesh&&MP.rMesh.position.z,run:run,carS:car.s,carLat:car.lat}}
+function mpTestDrive(s,lat,v){car.s=s;car.lat=lat;car.v=v;mpTxPos(1);return true}
 const HLN=24,HL=[],hlm=new THREE.MeshStandardMaterial({color:0x6b7a6a,roughness:1,flatShading:true});for(let k=0;k<HLN;k++){const m=new THREE.Mesh(new THREE.ConeGeometry(1,1,7),hlm);sc.add(m);HL.push(m)}
 function placeH(base){const mz=AI==5?loopZone(car.s)==2:(AI==2);for(let k=0;k<HLN;k++){const m=HL[k];m.visible=mz;if(!mz)continue;let n=Math.floor(base/HLN)*HLN+k;if(n<base)n+=HLN;const h=Math.abs(Math.sin(n*7.31)*9871.3)%1,p=at(n*80,((n&1)?1:-1)*(70+h*120));m.scale.set(40+h*50,50+h*80,40+h*50);m.position.set(p.x,m.scale.y/2-2,p.z)}}
 let eo,eg,ef;function engStart(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume();if(eo)return;eo=ac.createOscillator();eg=ac.createGain();ef=ac.createBiquadFilter();eo.type='sawtooth';ef.type='lowpass';ef.frequency.value=500;eg.gain.value=0;eo.connect(ef);ef.connect(eg);eg.connect(ac.destination);eo.start()}catch(e){}}
@@ -554,7 +742,7 @@ const mc=$('mm'),mg=mc.getContext('2d');
 function mm(){const w=90,h=120,cp=car.m.position,t=at(car.s,car.lat).t,sn=Math.sin(t),cs=Math.cos(t),K=(h-14)/420,P2=(x,z)=>{const dx=x-cp.x,dz=z-cp.z;return[w/2+(dx*cs+dz*sn)*K*1.2,h-12-(dx*sn-dz*cs)*K]};
  mg.clearRect(0,0,w,h);mg.strokeStyle='#777';mg.lineWidth=5;mg.beginPath();const s0=Math.max(0,car.s-40);for(let s=s0;s<car.s+380;s+=20){const q=at(s,0),[x,y]=P2(q.x,q.z);s==s0?mg.moveTo(x,y):mg.lineTo(x,y)}mg.stroke();
  const dot=(s,lat,c,r)=>{if(s<car.s-40||s>car.s+380)return;const q=at(s,lat),[x,y]=P2(q.x,q.z);mg.fillStyle=c;mg.fillRect(x-r,y-r,r*2,r*2)};
- TRF.forEach(t=>dot(t.s,t.lat,'#aaa',1.5));COIN.forEach(k=>dot(k.s,k.lat,'#f3d27a',1.5));PAS.forEach(p=>p.s>0&&dot(p.s,p.lat,'#fff',2));if(dest)dot(dest.s,RW+2.5,'#ff0',3);if(lvl()>=4)dot(STA.s,RW+4,'#4caf50',3);if(pol)dot(pol.s,car.lat,'#f33',3);
+ TRF.forEach(t=>dot(t.s,t.lat,'#aaa',1.5));COIN.forEach(k=>dot(k.s,k.lat,'#f3d27a',1.5));PAS.forEach(p=>p.s>0&&dot(p.s,p.lat,'#fff',2));if(MP.started&&MP.rS!=null)dot(MP.rS,MP.rLat,'#4fc3f7',3.5);if(dest)dot(dest.s,RW+2.5,'#ff0',3);if(lvl()>=4)dot(STA.s,RW+4,'#4caf50',3);if(pol)dot(pol.s,car.lat,'#f33',3);
  CPS.forEach(c=>{if(c.s>0&&c.state<4)dot(c.s,0,c.state==1?'#ff0':'#0af',3)});
  mg.fillStyle='#d9a520';mg.beginPath();mg.arc(w/2,h-12,3.5,0,7);mg.fill()}
 // loop
@@ -566,6 +754,7 @@ function frame(t){if(!run)return;requestAnimationFrame(frame);const dt=Math.min(
  car.lat+=car.st*dt*(2.4*(.5+.5*Math.min(1,Math.abs(car.v)/12)))-curv(car.s+10)*car.v*car.v*dt*.18;
  if(Math.abs(car.lat)>RW+.3)car.v*=1-1.5*dt;car.lat=Math.max(-RW-3,Math.min(RW+3,car.lat));
  const ps=car.s;car.s=Math.max(0,car.s+car.v*dt);acc+=Math.abs(car.v)*dt;if(acc>50){acc-=50;pay(5)}
+ mpRemoteFrame(dt);mpBump(dt);
  const p=at(car.s,car.lat),yaw=car.st*.1;car.m.position.set(p.x,0,p.z);car.m.rotation.set(-car.st*car.v*.0015,-(p.t+yaw),0,'YXZ');
  // wheels: rolling + front steering
  {const ud=car.m.userData;if(ud.wheels){const spin=car.v*dt/ud.r;const sa=-car.st*0.45;
@@ -588,8 +777,8 @@ function frame(t){if(!run)return;requestAnimationFrame(frame);const dt=Math.min(
  sv+=dt;if(sv>5){sv=0;save()}if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').textContent=''}
  // WORLD LOOP: announce area changes
  if(AI==5){const z=loopZone(car.s);if(z!=_lastZone){if(_lastZone>=0){msg('Entering '+loopArea(car.s)+'...',3);tone(600,.15)}_lastZone=z}}
- $('h1').textContent=`${Math.abs(car.v*3.6|0)} km/h  $${S.money|0}`;$('h2').textContent=`${AI==5?('LOOP › '+loopArea(car.s)):AR[AI].n} | Lv${lvl()} ${LN[lvl()-1]} | ${PH[i]}${lvl()>=3?' | '+SE[se]:''}${lvl()>=4?' | Fuel '+(car.fuel|0)+'%':''}${car.pax?' | Pax '+car.pax+' T '+Math.max(0,tlim-el|0)+'s':''}`;
- engUpd();mm();R.render(sc,cam)}
+ $('h1').textContent=`${Math.abs(car.v*3.6|0)} km/h  $${S.money|0}`;$('h2').textContent=`${AI==5?('LOOP › '+loopArea(car.s)):AR[AI].n} | Lv${lvl()} ${LN[lvl()-1]} | ${PH[i]}${lvl()>=3?' | '+SE[se]:''}${lvl()>=4?' | Fuel '+(car.fuel|0)+'%':''}${car.pax?' | Pax '+car.pax+' T '+Math.max(0,tlim-el|0)+'s':''}${MP.started&&MP.remoteName?' | Racer '+MP.remoteName:''}`;
+ mpTxPos();engUpd();mm();R.render(sc,cam)}
 gref();
 // load realistic car models, then refresh the home preview
 (function(){
@@ -605,6 +794,7 @@ gref();
     if(cn)cn.innerHTML=prev; gref();
   });
 })();
+window.MP=MP;window.car=car; /* expose live objects for CDP/automation tests */
 </script>
 <script src="./update.js"></script>
 <script>
