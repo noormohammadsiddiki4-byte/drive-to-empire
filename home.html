@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drive To Empire — Truckres 3D Driving Game</title>
+<meta name="description" content="Drive To Empire — a Truckres 3D driving game. Carry passengers, buy cars, outrun the police, experience 6 seasons and a live day-night cycle. Play free in your browser.">
+<meta name="theme-color" content="#0b0905">
+<link rel="icon" type="image/png" href="./brand/logo_site.png">
+<link rel="apple-touch-icon" href="./brand/logo_site.png">
+<style>
+  :root{
+    --gold:#b8860b;
+    --gold-lt:#e8c766;
+    --gold-dk:#7a5a08;
+    --bg:#0b0905;
+    --bg2:#140f07;
+    --panel:#171208;
+    --line:#3a2d12;
+    --txt:#f3ead5;
+    --muted:#a99a78;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--txt);
+    font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+  /* ---------- NAV ---------- */
+  header.nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(11,9,5,.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.5px;font-size:15px}
+  .brand .logo{
+    width:34px;height:34px;border-radius:8px;overflow:hidden;
+    box-shadow:0 0 18px rgba(184,134,11,.45);
+  }
+  .brand .logo img{width:100%;height:100%;object-fit:cover;display:block}
+  .brand b{color:var(--gold-lt)}
+  .nav-links{display:flex;gap:26px;font-size:14px;color:var(--muted)}
+  .nav-links a:hover{color:var(--gold-lt)}
+  @media(max-width:720px){.nav-links{display:none}}
+
+  /* ---------- BUTTONS ---------- */
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:14px 28px;border-radius:12px;font-weight:700;font-size:15px;
+    cursor:pointer;border:none;transition:.22s;white-space:nowrap;
+  }
+  .btn-gold{
+    background:linear-gradient(135deg,var(--gold-lt),var(--gold));
+    color:#1a1204;box-shadow:0 8px 26px rgba(184,134,11,.35);
+  }
+  .btn-gold:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(184,134,11,.55)}
+  .btn-ghost{
+    background:transparent;color:var(--gold-lt);
+    border:1.5px solid var(--line);
+  }
+  .btn-ghost:hover{border-color:var(--gold);background:rgba(184,134,11,.08)}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;text-align:center;
+    padding:80px 0 80px;
+    background:
+      radial-gradient(ellipse 70% 55% at 50% -10%,rgba(184,134,11,.22),transparent 70%),
+      linear-gradient(180deg,var(--bg2),var(--bg));
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  }
+  .roadlines{
+    position:absolute;left:0;right:0;bottom:0;height:120px;opacity:.28;
+    background:repeating-linear-gradient(90deg,var(--gold) 0 34px,transparent 34px 74px);
+    -webkit-mask-image:linear-gradient(180deg,transparent,#000 90%);
+            mask-image:linear-gradient(180deg,transparent,#000 90%);
+  }
+  .hero-logo{
+    width:min(560px,86vw);margin:0 auto 30px;display:block;
+    filter:drop-shadow(0 14px 44px rgba(184,134,11,.35));
+  }
+  .tag{
+    display:inline-block;font-size:12.5px;letter-spacing:2.5px;text-transform:uppercase;
+    color:var(--gold-lt);border:1px solid var(--line);border-radius:999px;
+    padding:7px 18px;margin-bottom:26px;background:rgba(184,134,11,.06);
+  }
+  .hero p.sub{
+    max-width:640px;margin:0 auto 34px;color:var(--muted);font-size:17px;
+  }
+  .hero p.sub b{color:var(--gold-lt)}
+  .hero .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .hero .meta{
+    margin-top:34px;display:flex;gap:30px;justify-content:center;flex-wrap:wrap;
+    font-size:13px;color:var(--muted);
+  }
+  .hero .meta b{color:var(--gold-lt);font-size:22px;display:block;font-weight:800}
+
+  /* ---------- SECTION ---------- */
+  section{padding:76px 0}
+  .sec-head{text-align:center;margin-bottom:48px}
+  .sec-head .kicker{
+    color:var(--gold);font-size:12.5px;letter-spacing:3px;text-transform:uppercase;font-weight:700;
+  }
+  .sec-head h2{font-size:clamp(26px,4.4vw,40px);font-weight:900;margin:10px 0 12px}
+  .sec-head p{color:var(--muted);max-width:600px;margin:0 auto}
+
+  /* ---------- FEATURES ---------- */
+  .grid{display:grid;gap:18px}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:900px){.g3{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:620px){.g3{grid-template-columns:1fr}}
+  .card{
+    background:linear-gradient(160deg,var(--panel),var(--bg2));
+    border:1px solid var(--line);border-radius:16px;padding:26px 22px;
+    transition:.25s;position:relative;overflow:hidden;
+  }
+  .card:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 16px 40px rgba(0,0,0,.5)}
+  .card .ic{
+    width:46px;height:46px;border-radius:11px;margin-bottom:16px;
+    background:rgba(184,134,11,.12);border:1px solid var(--line);
+    display:grid;place-items:center;color:var(--gold-lt);
+  }
+  .card .ic svg{width:24px;height:24px;stroke:var(--gold-lt);fill:none;stroke-width:1.8}
+  .card h3{font-size:17px;margin-bottom:8px}
+  .card p{font-size:14.5px;color:var(--muted)}
+
+  /* ---------- CARS ---------- */
+  .cars{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  @media(max-width:900px){.cars{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:560px){.cars{grid-template-columns:repeat(2,1fr)}}
+  .car{
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:20px 14px;text-align:center;transition:.25s;
+  }
+  .car:hover{border-color:var(--gold);transform:translateY(-4px)}
+  .car .silh{margin-bottom:12px}
+  .car .silh svg{width:100%;height:44px}
+  .car h4{font-size:13.5px;margin-bottom:4px}
+  .car .price{color:var(--gold-lt);font-weight:800;font-size:14px}
+  .car .lvl{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+
+  /* ---------- LEVELS ---------- */
+  .levels{display:flex;gap:0;flex-wrap:wrap;justify-content:center}
+  .lvl{
+    flex:1;min-width:150px;text-align:center;padding:26px 14px;
+    border:1px solid var(--line);border-right:none;position:relative;
+    background:var(--bg2);
+  }
+  .lvl:first-child{border-radius:14px 0 0 14px}
+  .lvl:last-child{border-radius:0 14px 14px 0;border-right:1px solid var(--line)}
+  .lvl .n{font-size:11px;color:var(--muted);letter-spacing:2px}
+  .lvl .t{font-size:19px;font-weight:900;color:var(--gold-lt);margin:6px 0}
+  .lvl .r{font-size:13px;color:var(--muted)}
+  .lvl.hi{background:linear-gradient(160deg,rgba(184,134,11,.18),var(--bg2))}
+  @media(max-width:760px){
+    .levels{flex-direction:column}
+    .lvl{border-right:1px solid var(--line);border-bottom:none;border-radius:0}
+    .lvl:first-child{border-radius:14px 14px 0 0}
+    .lvl:last-child{border-radius:0 0 14px 14px;border-bottom:1px solid var(--line)}
+  }
+
+  /* ---------- AREAS ---------- */
+  .areas{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:760px){.areas{grid-template-columns:1fr}}
+  .area{
+    border-radius:16px;padding:34px 22px;min-height:180px;
+    display:flex;flex-direction:column;justify-content:flex-end;
+    border:1px solid var(--line);position:relative;overflow:hidden;
+  }
+  .area.city{background:linear-gradient(160deg,#1c1608,#0b0905 70%)}
+  .area.highway{background:linear-gradient(160deg,#241a06,#0b0905 70%)}
+  .area.mountain{background:linear-gradient(160deg,#1a1509,#0b0905 70%)}
+  .area h3{font-size:20px;margin-bottom:6px;color:var(--gold-lt)}
+  .area p{font-size:14px;color:var(--muted)}
+  .area .lock{
+    position:absolute;top:18px;right:18px;font-size:11px;letter-spacing:1px;
+    border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--gold);
+  }
+
+  /* ---------- CTA BAND ---------- */
+  .band{
+    text-align:center;border-radius:22px;padding:60px 26px;
+    background:
+      radial-gradient(ellipse 60% 100% at 50% 0%,rgba(184,134,11,.25),transparent 70%),
+      linear-gradient(160deg,var(--panel),var(--bg));
+    border:1px solid var(--line);
+  }
+  .band h2{font-size:clamp(26px,5vw,42px);font-weight:900;margin-bottom:14px}
+  .band p{color:var(--muted);max-width:520px;margin:0 auto 30px}
+
+  /* ---------- FOOTER ---------- */
+  footer{border-top:1px solid var(--line);padding:40px 0;margin-top:40px}
+  .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+  .foot b{color:var(--gold-lt)}
+  .foot a:hover{color:var(--gold-lt)}
+</style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <div class="brand">
+      <span class="logo"><img src="./brand/logo_site.png" alt="Drive To Empire logo"></span>
+      <span>DRIVE TO <b>EMPIRE</b></span>
+    </div>
+    <nav class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#cars">Cars</a>
+      <a href="#levels">Levels</a>
+      <a href="#areas">Areas</a>
+      <a href="#play">Play</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ===== HERO ===== -->
+<div class="hero">
+  <div class="roadlines"></div>
+  <div class="wrap">
+    <img class="hero-logo" src="./brand/logo_site.png" alt="Drive To Empire">
+    <div>
+      <span class="tag">Truckres · 3D Driving Game</span>
+    </div>
+    <p class="sub">
+      Hit the road, pick up passengers, earn money — and build your very own
+      <b>driving empire</b> from a single starter car. Day and night, six seasons,
+      police chases and fuel management, all in one game on your phone.
+    </p>
+    <div class="cta">
+      <a class="btn btn-gold" href="https://noormohammadsiddiki4-byte.github.io/drive-to-empire/" target="_blank" rel="noopener">▶ Play Now</a>
+      <a class="btn btn-ghost" href="#features">Explore Features</a>
+    </div>
+    <div class="meta">
+      <div><b>11</b>Cars</div>
+      <div><b>10</b>Levels</div>
+      <div><b>15</b>Mission Types</div>
+      <div><b>3</b>Areas</div>
+      <div><b>100%</b>Offline</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FEATURES ===== -->
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Core Features</div>
+      <h2>Everything Inside The Game</h2>
+      <p>More than just driving — a full business experience. Every system is separate, and every level brings a new challenge.</p>
+    </div>
+    <div class="grid g3">
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 17h18M5 17l1.5-5h11L19 17M7 12l1-3h8l1 3"/><circle cx="7.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg></div>
+        <h3>Third-Person Driving</h3>
+        <p>Camera sits behind the car — the road, the traffic and your own vehicle, all clearly in view.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/></svg></div>
+        <h3>Passenger Mode</h3>
+        <p>Pick up passengers waiting on the roadside and drop them at their destination — faster trips earn a bonus.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></div>
+        <h3>Auto Day-Night Cycle</h3>
+        <p>Day to evening to night to dawn — it shifts on its own. At night, headlights and street lights come alive.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/><circle cx="12" cy="12" r="3.5"/></svg></div>
+        <h3>Six Seasons</h3>
+        <p>Spring, summer, monsoon, autumn, late autumn and winter — wet roads in the rain, mist in the cold.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10l4-3 4 3v10M12 20V8l4-3 4 3v12M2 20h20"/></svg></div>
+        <h3>Fuel System</h3>
+        <p>Driving drains your fuel. Stop at a station and refuel with your earnings — or the car stops dead.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 15l2-5h9l2 5M8 10V7h5v3"/><circle cx="7" cy="17" r="1.6"/><circle cx="15" cy="17" r="1.6"/><path d="M18 6l2-2M20 8h2"/></svg></div>
+        <h3>Police Chases</h3>
+        <p>Break the speed limit and the police give chase. Get caught and you pay a fine — but the game never ends.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CARS ===== -->
+<section id="cars" style="background:var(--bg2)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">The Garage</div>
+      <h2>Build Your Car Empire</h2>
+      <p>From a compact sports coupe to a luxury SUV — every car has its own distinct look.</p>
+    </div>
+    <div class="cars">
+      <div class="car">
+        <div class="silh"><svg viewBox="0 0 100 44"><path d="M8 30h84l-3-8-14-3-8-6H34l-9 6-14 3z" fill="#c0392b"/><path d="M36 14h22l6 7H33z" fill="#7f1d1d"/><circle cx="26" cy="32" r="6" fill="#111"/><circle cx="74" cy="32" r="6" fill="#111"/></svg></div>
+        <h4>Toyota GT86</h4>
+        <div class="price">8,000</div>
+        <div class="lvl">Rookie</div>
+      </div>
+      <div class="car">
+        <div class="silh"><svg viewBox="0 0 100 44"><path d="M8 30h84l-3-8-16-3-9-6H34l-10 6-13 3z" fill="#2c6fbb"/><path d="M35 14h24l7 7H32z" fill="#1b3f6b"/><circle cx="26" cy="32" r="6" fill="#111"/><circle cx="74" cy="32" r="6" fill="#111"/></svg></div>
+        <h4>BMW 3 Series</h4>
+        <div class="price">15,000</div>
+        <div class="lvl">Street</div>
+      </div>
+      <div class="car">
+        <div class="silh"><svg viewBox="0 0 100 44"><path d="M8 30h84l-2-9-14-4-8-7H32l-9 7-13 4z" fill="#e8e8e8"/><path d="M34 13h26l7 8H31z" fill="#b8b8b8"/><circle cx="26" cy="32" r="6.5" fill="#111"/><circle cx="74" cy="32" r="6.5" fill="#111"/></svg></div>
+        <h4>Corolla Cross</h4>
+        <div class="price">22,000</div>
+        <div class="lvl">Pro</div>
+      </div>
+      <div class="car">
+        <div class="silh"><svg viewBox="0 0 100 44"><path d="M8 30h84l-4-9-15-3-9-6H33l-9 6-14 3z" fill="#b8860b"/><path d="M34 14h24l7 7H31z" fill="#7a5a08"/><path d="M6 22h8v4H6z" fill="#7a5a08"/><circle cx="26" cy="32" r="6" fill="#111"/><circle cx="74" cy="32" r="6" fill="#111"/></svg></div>
+        <h4>BMW M4</h4>
+        <div class="price">30,000</div>
+        <div class="lvl">Elite</div>
+      </div>
+      <div class="car">
+        <div class="silh"><svg viewBox="0 0 100 44"><path d="M6 30h88l-2-10-16-4-9-8H32l-10 8-15 4z" fill="#6b4a2b"/><path d="M33 12h30l7 8H30z" fill="#4a3219"/><path d="M12 20h10M78 20h10" stroke="#4a3219" stroke-width="2"/><circle cx="25" cy="32" r="7" fill="#111"/><circle cx="75" cy="32" r="7" fill="#111"/></svg></div>
+        <h4>Range Rover</h4>
+        <div class="price">45,000</div>
+        <div class="lvl">Empire</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== LEVELS ===== -->
+<section id="levels">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Progression</div>
+      <h2>From Rookie To EMPIRE</h2>
+      <p>Every level unlocks new cars, new areas and new challenges.</p>
+    </div>
+    <div class="levels">
+      <div class="lvl"><div class="n">LEVEL 1</div><div class="t">Rookie</div><div class="r">Start · City</div></div>
+      <div class="lvl"><div class="n">LEVEL 2</div><div class="t">Street</div><div class="r">10,000</div></div>
+      <div class="lvl"><div class="n">LEVEL 3</div><div class="t">Pro</div><div class="r">25,000 · Highway</div></div>
+      <div class="lvl"><div class="n">LEVEL 4</div><div class="t">Elite</div><div class="r">50,000</div></div>
+      <div class="lvl hi"><div class="n">LEVEL 5</div><div class="t">EMPIRE</div><div class="r">100,000 · Mountain</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== AREAS ===== -->
+<section id="areas" style="background:var(--bg2)">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Areas</div>
+      <h2>Three Distinct Worlds</h2>
+      <p>Each area has its own roads, environment and challenge.</p>
+    </div>
+    <div class="areas">
+      <div class="area city">
+        <span class="lock">From the start</span>
+        <h3>City</h3>
+        <p>City roads, buildings and busy traffic. This is where your journey begins.</p>
+      </div>
+      <div class="area highway">
+        <span class="lock">Level 3</span>
+        <h3>Highway</h3>
+        <p>Long straight roads and high speed. Made for those who love to go fast.</p>
+      </div>
+      <div class="area mountain">
+        <span class="lock">Level 5</span>
+        <h3>Mountain</h3>
+        <p>Winding hill roads and tough challenges. A real test for a skilled driver.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section id="play">
+  <div class="wrap">
+    <div class="band">
+      <h2>Your Empire Is Waiting</h2>
+      <p>No install. No sign-up. Just tap and start playing — it works offline too.</p>
+      <a class="btn btn-gold" href="https://noormohammadsiddiki4-byte.github.io/drive-to-empire/" target="_blank" rel="noopener">▶ Play Now</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="wrap foot">
+    <div>
+      <b>Drive To Empire</b> — Truckres · 3D Driving Game<br>
+      Developer: Noor Mohammad Siddiki · Code: Clio (AI)
+    </div>
+    <div style="text-align:right">
+      <a href="https://github.com/noormohammadsiddiki4-byte/drive-to-empire" target="_blank" rel="noopener">GitHub</a> ·
+      <a href="https://noormohammadsiddiki4-byte.github.io/drive-to-empire/" target="_blank" rel="noopener">Play</a><br>
+      <span style="font-size:12px">© 2026 Truckres</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
